@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Railway Platform Allocation System{% endblock %} | DAA Project</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">
+          <i class="fa-solid fa-train-subway"></i>
+        </div>
+        <div class="logo-text">
+          <h1>RailAllocate</h1>
+          <span>DAA Project • 5th Sem</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Main Navigation</div>
+
+        <a href="/" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="/trains" class="nav-item {% if active_page == 'trains' %}active{% endif %}">
+          <i class="fa-solid fa-train"></i>
+          <span>Train Schedule</span>
+        </a>
+
+        <a href="/allocation" class="nav-item {% if active_page == 'allocation' %}active{% endif %}">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>Platform Allocation</span>
+        </a>
+
+        <div class="nav-label">DAA Analysis & Testing</div>
+
+        <a href="/analysis" class="nav-item {% if active_page == 'analysis' %}active{% endif %}">
+          <i class="fa-solid fa-brain"></i>
+          <span>Algorithm Analysis</span>
+        </a>
+
+        <a href="/performance" class="nav-item {% if active_page == 'performance' %}active{% endif %}">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Performance Test</span>
+        </a>
+
+        <div class="nav-label">Documentation</div>
+
+        <a href="/reports" class="nav-item {% if active_page == 'reports' %}active{% endif %}">
+          <i class="fa-solid fa-file-invoice"></i>
+          <span>Reports & Export</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="tag"><i class="fa-solid fa-code-branch"></i> Greedy & Min-Heap</div>
+        <span>B.Tech CSE Algorithms Project</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="page-title">
+            <h2>{% block page_title %}Railway Platform Management{% endblock %}</h2>
+            <p>{% block page_subtitle %}Design & Analysis of Algorithms — Greedy Platform Optimization{% endblock %}</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Station Live Clock -->
+          <div class="station-clock" id="stationClock" title="Station Real-Time Clock">
+            <span class="clock-dot"></span>
+            <i class="fa-regular fa-clock"></i>
+            <span id="clockTime">--:--:--</span>
+          </div>
+
+          <!-- Reset to Demo Data Button -->
+          <button class="btn btn-secondary btn-sm" id="btnResetDemo" title="Reset dataset to standard Indian Railways schedule">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span class="d-none-mobile">Reset Demo</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Global Base JavaScript -->
+  <script>
+    // Live Clock updater
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const el = document.getElementById('clockTime');
+      if (el) el.textContent = `${hours}:${minutes}:${seconds}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Mobile Sidebar Toggle
+    const mobileToggle = document.getElementById('mobileToggle');
+    const sidebar = document.getElementById('sidebar');
+    if (mobileToggle && sidebar) {
+      mobileToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+      });
+      // Close sidebar if user clicks outside on mobile
+      document.addEventListener('click', (e) => {
+        if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+          sidebar.classList.remove('open');
+        }
+      });
+    }
+
+    // Toast Notification Utility
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      
+      let icon = 'fa-info-circle';
+      if (type === 'success') icon = 'fa-circle-check';
+      if (type === 'error') icon = 'fa-triangle-exclamation';
+
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    };
+
+    // Global Reset Demo Button Handler
+    const btnResetDemo = document.getElementById('btnResetDemo');
+    if (btnResetDemo) {
+      btnResetDemo.addEventListener('click', async () => {
+        if (!confirm("Are you sure you want to reset the train schedule to default demo records?")) return;
+        try {
+          const res = await fetch('/api/trains/reset-demo', { method: 'POST' });
+          const data = await res.json();
+          if (data.success) {
+            window.showToast(data.message, 'success');
+            setTimeout(() => window.location.reload(), 600);
+          } else {
+            window.showToast(data.error || 'Failed to reset demo data.', 'error');
+          }
+        } catch (err) {
+          window.showToast('Network error while resetting data.', 'error');
+        }
+      });
+    }
+  </script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Operational Station Reports{% endblock %}
+{% block page_title %}Railway Operations Report{% endblock %}
+{% block page_subtitle %}Station Master Audit, Platform Utilization Analytics & Export Services{% endblock %}
+
+{% block content %}
+<!-- REPORT CONTROLS & EXPORT ACTIONS -->
+<div class="panel no-print" style="margin-bottom: 2rem;">
+  <div class="panel-body" style="padding: 1.25rem 1.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h4 style="color: #fff; font-size: 1rem; margin-bottom: 0.2rem;">
+          <i class="fa-solid fa-file-invoice" style="color: var(--primary);"></i> Official Railway Operations Audit Report
+        </h4>
+        <span style="font-size: 0.78rem; color: var(--text-dim);">
+          Generated from live station data • Ready for print or data export
+        </span>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem;">
+        <button class="btn btn-secondary btn-sm" id="btnPrintReport">
+          <i class="fa-solid fa-print"></i> Print Report
+        </button>
+        <a href="/api/export/csv" class="btn btn-secondary btn-sm" download>
+          <i class="fa-solid fa-file-csv"></i> Download CSV
+        </a>
+        <a href="/api/export/json" class="btn btn-primary btn-sm" download>
+          <i class="fa-solid fa-file-code"></i> Download JSON
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRINTABLE AUDIT REPORT DOCUMENT -->
+<div class="panel" id="printableReportSection">
+  <div class="panel-header" style="background: rgba(15, 23, 42, 0.7);">
+    <div>
+      <h2 style="color: #fff; font-family: var(--font-heading); font-size: 1.35rem; margin-bottom: 0.25rem;">
+        RAILWAY STATION PLATFORM ALLOCATION AUDIT
+      </h2>
+      <div style="font-size: 0.8rem; color: var(--text-dim);">
+        Report Generated: <span id="reportGenTimestamp" style="color: #fff; font-weight: 600;">-</span> • DAA 5th Sem Academic Evaluation
+      </div>
+    </div>
+    <div class="platform-pill" style="font-size: 0.85rem; padding: 0.4rem 0.9rem;">
+      <i class="fa-solid fa-shield-halved"></i> Certified Conflict-Free
+    </div>
+  </div>
+
+  <div class="panel-body">
+    <!-- METRIC SUMMARY HIGHLIGHTS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+      <div style="background: var(--bg-input); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Total Trains</div>
+        <div id="repTotalTrains" style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; color: #fff;">-</div>
+      </div>
+      <div style="background: var(--bg-input); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Min Platforms (Greedy)</div>
+        <div id="repMinPlatforms" style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; color: var(--primary);">-</div>
+      </div>
+      <div style="background: var(--bg-input); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Allocated Platforms</div>
+        <div id="repAllocatedPlatforms" style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; color: var(--accent-purple);">-</div>
+      </div>
+      <div style="background: var(--bg-input); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Platform Conflicts</div>
+        <div id="repConflictCount" style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; color: var(--accent-emerald);">0</div>
+      </div>
+    </div>
+
+    <!-- PLATFORM UTILIZATION BREAKDOWN -->
+    <h3 style="color: #fff; font-size: 1.05rem; font-family: var(--font-heading); margin-bottom: 0.85rem;">
+      <i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Platform Capacity &amp; Utilization Breakdown
+    </h3>
+    <div class="table-responsive" style="margin-bottom: 2rem;">
+      <table class="data-table" id="utilizationTable">
+        <thead>
+          <tr>
+            <th>Platform Number</th>
+            <th>Assigned Trains</th>
+            <th>Train Traffic Share (%)</th>
+            <th>Total Occupied Time</th>
+            <th>Utilization Status</th>
+          </tr>
+        </thead>
+        <tbody id="utilizationTableBody">
+          <!-- Populated via JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- COMPLETE AUDITED ALLOCATION SCHEDULE -->
+    <h3 style="color: #fff; font-size: 1.05rem; font-family: var(--font-heading); margin-bottom: 0.85rem;">
+      <i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Complete Train Berthing Schedule
+    </h3>
+    <div class="table-responsive">
+      <table class="data-table" id="reportScheduleTable">
+        <thead>
+          <tr>
+            <th>Train Number</th>
+            <th>Train Name</th>
+            <th>Arrival Time</th>
+            <th>Departure Time</th>
+            <th>Duration</th>
+            <th>Allocated Platform</th>
+            <th>Turnaround Safety</th>
+          </tr>
+        </thead>
+        <tbody id="reportScheduleTableBody">
+          <!-- Populated via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

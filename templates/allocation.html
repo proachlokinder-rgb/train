@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Automatic Platform Allocation{% endblock %}
+{% block page_title %}Automatic Platform Allocation & Timetable{% endblock %}
+{% block page_subtitle %}Conflict-Free Platform Assignments Using Min-Heap Interval Coloring{% endblock %}
+
+{% block content %}
+<!-- CONTROLS & STATUS BAR -->
+<div class="panel" style="margin-bottom: 1.5rem;">
+  <div class="panel-body" style="padding: 1.25rem 1.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+        <!-- Conflict Verification Badge -->
+        <div id="allocationConflictBadge" class="status-badge status-allocated" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">
+          <i class="fa-solid fa-circle-check"></i> Conflict Check: Verified Safe
+        </div>
+
+        <!-- Total Platforms Metric -->
+        <div style="font-size: 0.85rem; color: var(--text-muted);">
+          Total Platforms Allocated: <strong id="allocTotalPlatformsLabel" style="color: var(--primary); font-size: 1rem;">-</strong>
+        </div>
+
+        <!-- Algorithm Execution Time -->
+        <div style="font-size: 0.85rem; color: var(--text-muted);">
+          Allocation Latency: <strong id="allocLatencyLabel" style="color: #fff; font-family: 'JetBrains Mono', monospace;">- ms</strong>
+        </div>
+      </div>
+
+      <!-- Time Range Selector / Zoom -->
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span style="font-size: 0.8rem; color: var(--text-dim);">Window:</span>
+        <select id="timelineWindowSelect" class="form-control" style="width: 170px; padding: 0.45rem 0.75rem;">
+          <option value="daytime" selected>06:00 - 22:00 (Active)</option>
+          <option value="full">00:00 - 24:00 (Full Day)</option>
+          <option value="morning">06:00 - 12:00 (Morning)</option>
+          <option value="evening">12:00 - 20:00 (Afternoon)</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" id="btnRefreshAllocation">
+          <i class="fa-solid fa-arrows-rotate"></i> Recalculate
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INTERACTIVE VISUAL TIMETABLE (GANTT CHART) -->
+<div class="panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-timeline"></i>
+      <h3>Visual Platform Allocation Timetable</h3>
+    </div>
+    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--text-dim);">
+      <span style="display: inline-block; width: 10px; height: 10px; background: #0284c7; border-radius: 2px;"></span>
+      <span>Click any train block to inspect details</span>
+    </div>
+  </div>
+  <div class="panel-body" style="padding: 1.5rem 1rem;">
+    <!-- Gantt Chart Container -->
+    <div id="visualTimetable" class="timetable-container" style="min-height: 320px;">
+      <div style="text-align: center; padding: 3rem; color: var(--text-dim);">
+        <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+        <p style="margin-top: 0.5rem;">Synthesizing platform Gantt chart...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ALLOCATION RECORDS DATA TABLE -->
+<div class="panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-clipboard-list"></i>
+      <h3>Conflict-Free Platform Assignment Records</h3>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="/api/export/csv" class="btn btn-secondary btn-sm" download>
+        <i class="fa-solid fa-file-csv"></i> Export CSV
+      </a>
+    </div>
+  </div>
+  <div class="panel-body" style="padding: 0;">
+    <div class="table-responsive">
+      <table class="data-table" id="allocationDetailTable">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Train Number</th>
+            <th>Train Name</th>
+            <th>Arrival Time</th>
+            <th>Departure Time</th>
+            <th>Turnaround Time</th>
+            <th>Allocated Platform</th>
+            <th>Platform Invariant</th>
+            <th>Allocation Status</th>
+          </tr>
+        </thead>
+        <tbody id="allocationTableBody">
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-dim);">
+              <i class="fa-solid fa-spinner fa-spin"></i> Loading platform allocations...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TRAIN DETAIL INSPECTION MODAL -->
+<div class="modal-backdrop" id="trainInspectModal">
+  <div class="modal" style="max-width: 460px;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> Train Platform Details</h3>
+      <button class="modal-close" id="btnCloseInspectModal">&times;</button>
+    </div>
+    <div class="modal-body" id="inspectModalBody">
+      <!-- Populated dynamically via JS -->
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" id="btnDismissInspect">Close</button>
+      <a href="/trains" class="btn btn-primary btn-sm">Edit Schedule</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/allocation.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,122 @@
+[
+  {
+    "train_number": "12001",
+    "train_name": "Shatabdi Express",
+    "arrival_time": "09:00",
+    "departure_time": "09:30",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12002",
+    "train_name": "Rajdhani Express",
+    "arrival_time": "09:10",
+    "departure_time": "09:40",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12003",
+    "train_name": "Vande Bharat",
+    "arrival_time": "09:20",
+    "departure_time": "09:50",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12004",
+    "train_name": "Duronto Express",
+    "arrival_time": "09:30",
+    "departure_time": "10:00",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12005",
+    "train_name": "Tejas Express",
+    "arrival_time": "10:15",
+    "departure_time": "10:45",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12006",
+    "train_name": "Garib Rath Express",
+    "arrival_time": "11:00",
+    "departure_time": "11:40",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12007",
+    "train_name": "jammu tavi",
+    "arrival_time": "11:20",
+    "departure_time": "12:00",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 2"
+  },
+  {
+    "train_number": "12008",
+    "train_name": "Sampark Kranti",
+    "arrival_time": "13:00",
+    "departure_time": "13:50",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12009",
+    "train_name": "Humsafar Express",
+    "arrival_time": "13:30",
+    "departure_time": "14:15",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12010",
+    "train_name": "Mahamana Express",
+    "arrival_time": "15:00",
+    "departure_time": "15:45",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12011",
+    "train_name": "Jan Shatabdi Express",
+    "arrival_time": "16:30",
+    "departure_time": "17:15",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12012",
+    "train_name": "Superfast Mail",
+    "arrival_time": "17:00",
+    "departure_time": "17:45",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12013",
+    "train_name": "Kashi Vishwanath Express",
+    "arrival_time": "18:00",
+    "departure_time": "18:40",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12014",
+    "train_name": "Vande Bharat Night",
+    "arrival_time": "20:00",
+    "departure_time": "20:45",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 1"
+  },
+  {
+    "train_number": "12101",
+    "train_name": "jammu tavi",
+    "arrival_time": "11:00",
+    "departure_time": "12:00",
+    "arrival_day": "Day 1",
+    "departure_day": "Day 2"
+  }
+]

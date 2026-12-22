@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Empirical Performance Comparison{% endblock %}
+{% block page_title %}Algorithm Performance Benchmarks{% endblock %}
+{% block page_subtitle %}Empirical Evaluation on Datasets: 100, 500, 1000, and 5000 Trains{% endblock %}
+
+{% block content %}
+<!-- BENCHMARK CONTROL PANEL -->
+<div class="panel" style="margin-bottom: 2rem;">
+  <div class="panel-body" style="padding: 1.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h3 style="color: #fff; font-size: 1.15rem; font-family: var(--font-heading); margin-bottom: 0.25rem;">
+          <i class="fa-solid fa-gauge-high" style="color: var(--primary);"></i> Run Live Empirical Benchmark
+        </h3>
+        <p style="font-size: 0.82rem; color: var(--text-dim);">
+          Executes both algorithms on identical synthetic schedules using Python's <code>time.perf_counter()</code>.
+        </p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <button class="btn btn-primary" id="btnRunBenchmark">
+          <i class="fa-solid fa-play"></i> Run Standard Suite (100, 500, 1000, 5000)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HARDWARE DISCLAIMER ALERT -->
+<div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-left: 4px solid var(--primary); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 2rem; font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+  <i class="fa-solid fa-circle-info" style="color: var(--primary); margin-right: 0.5rem;"></i>
+  <strong>Academic Measurement Notice:</strong>
+  All execution times displayed below represent physical wall-clock measurements recorded on the local host machine.
+  These values reflect physical hardware architecture, operating system thread scheduling, CPU cache locality, and Python runtime overhead, rather than asymptotic complexity bounds.
+  Both algorithms belong to the $O(n \log n)$ asymptotic class.
+</div>
+
+<!-- CHART.JS VISUALIZATION PANEL -->
+<div class="panel" style="margin-bottom: 2rem;">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-chart-line" style="color: var(--primary);"></i>
+      <h3>Runtime Comparison Graph (Execution Time [ms] vs. Train Count [N])</h3>
+    </div>
+    <span class="platform-pill" id="chartStatusPill">Awaiting Benchmark</span>
+  </div>
+  <div class="panel-body">
+    <div style="position: relative; height: 350px; width: 100%;">
+      <canvas id="performanceChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- BENCHMARK RESULTS TABLE -->
+<div class="panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-table"></i>
+      <h3>Empirical Measurement Records</h3>
+    </div>
+    <div style="font-size: 0.8rem; color: var(--text-dim);">
+      Total Benchmark Time: <span id="totalBenchDuration" style="color: #fff; font-weight: 600;">-</span>
+    </div>
+  </div>
+  <div class="panel-body" style="padding: 0;">
+    <div class="table-responsive">
+      <table class="data-table" id="performanceTable">
+        <thead>
+          <tr>
+            <th>Dataset Size (N)</th>
+            <th>Greedy Sorting (Min Platforms) [ms]</th>
+            <th>Min-Heap Allocation [ms]</th>
+            <th>Min Platforms Required</th>
+            <th>Platforms Allocated</th>
+            <th>Result Consistency</th>
+            <th>Conflict Verification</th>
+          </tr>
+        </thead>
+        <tbody id="performanceTableBody">
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-dim);">
+              <i class="fa-solid fa-bolt fa-2x" style="margin-bottom: 0.5rem; display: block; color: var(--primary);"></i>
+              Click <strong>"Run Standard Suite"</strong> to execute benchmarks across 100, 500, 1000, and 5000 trains.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/performance.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}DAA Algorithm Analysis{% endblock %}
+{% block page_title %}Design & Analysis of Algorithms (DAA){% endblock %}
+{% block page_subtitle %}Theoretical Formulations, Proof of Correctness, Pseudocode & Worked Example{% endblock %}
+
+{% block content %}
+<!-- SUMMARY METRICS COMPARISON TABLE -->
+<div class="panel" style="margin-bottom: 2rem;">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-scale-balanced"></i>
+      <h3>Algorithmic Complexity Summary</h3>
+    </div>
+    <span class="stat-badge badge-optimal">Academic Reference</span>
+  </div>
+  <div class="panel-body" style="padding: 0;">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>Algorithmic Paradigm</th>
+            <th>Primary Data Structure</th>
+            <th>Time Complexity</th>
+            <th>Auxiliary Space</th>
+            <th>Optimality Guarantee</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 700; color: var(--primary);">Minimum Platforms Algorithm</td>
+            <td>Greedy (Sorting + Two Pointers)</td>
+            <td>Two Sorted Primitive Arrays</td>
+            <td><code style="color: #38bdf8;">O(n log n)</code></td>
+            <td><code style="color: #fbbf24;">O(n)</code></td>
+            <td>Mathematically Minimal Peak Berths</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700; color: var(--accent-purple);">Platform Allocation Algorithm</td>
+            <td>Greedy Interval Coloring</td>
+            <td>Min-Heap (Priority Queue / <code>heapq</code>)</td>
+            <td><code style="color: #38bdf8;">O(n log n)</code></td>
+            <td><code style="color: #fbbf24;">O(n)</code></td>
+            <td>Conflict-Free &amp; Minimal Platform Index</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- SECTION C: WORKED EXAMPLE FROM DAA SYLLABUS                                -->
+<!-- ========================================================================= -->
+<div class="panel" style="border-left: 4px solid var(--accent-emerald); margin-bottom: 2rem;">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-vial-circle-check" style="color: var(--accent-emerald);"></i>
+      <h3>Worked Example (Academic Curriculum Benchmark)</h3>
+    </div>
+    <div style="font-size: 0.85rem; color: var(--accent-emerald); font-weight: 700;">
+      Algorithm Result: <span id="workedMinPlatResult">-</span> Platforms Required
+    </div>
+  </div>
+  <div class="panel-body">
+    <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.25rem;">
+      Consider the canonical four-train dataset specified in the B.Tech CSE DAA syllabus.
+      Observe what happens at <strong>09:30</strong> when <em>Train A</em> departs at the exact instant <em>Train D</em> arrives:
+    </p>
+
+    <!-- Syllabus Table -->
+    <div class="table-responsive" style="margin-bottom: 1.5rem;">
+      <table class="data-table" style="background: rgba(15, 23, 42, 0.5);">
+        <thead>
+          <tr>
+            <th>Train Identifier</th>
+            <th>Arrival Time</th>
+            <th>Departure Time</th>
+            <th>Assigned Platform</th>
+            <th>Algorithmic Explanation</th>
+          </tr>
+        </thead>
+        <tbody id="workedExampleTableBody">
+          <!-- Dynamically populated from actual algorithm run -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Interactive Step-by-Step Walkthrough Simulator -->
+    <div style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.25rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+        <div>
+          <h4 style="color: #fff; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.2rem;">
+            <i class="fa-solid fa-play" style="color: var(--primary);"></i> Interactive Two-Pointer Step Simulator
+          </h4>
+          <span style="font-size: 0.78rem; color: var(--text-dim);">
+            Step <span id="simStepIndex" style="color: #fff; font-weight: 700;">1</span> of <span id="simTotalSteps">6</span>
+          </span>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-secondary btn-sm" id="btnSimPrev"><i class="fa-solid fa-backward"></i> Prev</button>
+          <button class="btn btn-primary btn-sm" id="btnSimNext">Next <i class="fa-solid fa-forward"></i></button>
+          <button class="btn btn-secondary btn-sm" id="btnSimReset"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+        </div>
+      </div>
+
+      <!-- Current Step Display Card -->
+      <div id="simCurrentStepBox" class="step-card">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+            <span class="step-badge step-arrival" id="simActionBadge">ARRIVAL</span>
+            <strong id="simEventTime" style="font-family: 'JetBrains Mono', monospace; color: #fff;">09:00</strong>
+          </div>
+          <p id="simDescription" style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+            Train arrives. A platform is occupied.
+          </p>
+        </div>
+        <div style="text-align: right; min-width: 140px;">
+          <div style="font-size: 0.75rem; color: var(--text-dim);">Current Occupancy</div>
+          <div id="simOccupancyCount" style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; color: var(--primary);">1</div>
+          <div style="font-size: 0.72rem; color: var(--accent-emerald);">Peak Needed: <span id="simPeakCount">1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- SECTION A: MINIMUM PLATFORMS ALGORITHM (GREEDY & SORTING)                   -->
+<!-- ========================================================================= -->
+<div class="panel" style="margin-bottom: 2rem;">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-brain" style="color: var(--primary);"></i>
+      <h3>Part A: Minimum Platforms Problem (Greedy Algorithm)</h3>
+    </div>
+    <span class="platform-pill">Two-Pointer Sweep</span>
+  </div>
+  <div class="panel-body">
+    <h4 style="color: #fff; margin-bottom: 0.5rem; font-size: 1rem;">1. Problem Definition &amp; Mathematical Formulation</h4>
+    <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1rem;">
+      Let $S = \{T_1, T_2, \dots, T_n\}$ be a set of $n$ trains. Each train $T_k$ has an arrival time $A_k$ and a departure time $D_k$ with $A_k &lt; D_k$.
+      The objective is to compute the minimum number of platforms $k^*$ required such that at any time $t$, if $m$ trains are simultaneously present at the station ($A_i \le t &lt; D_i$), then $k^* \ge m$.
+      Hence, $k^* = \max_{t} |\{T_i \in S \mid A_i \le t &lt; D_i\}|$.
+    </p>
+
+    <h4 style="color: #fff; margin-bottom: 0.5rem; font-size: 1rem;">2. Greedy Choice Property &amp; Optimal Substructure</h4>
+    <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1rem;">
+      The problem exhibits the <strong>Greedy Choice Property</strong>: By sorting the arrival and departure times separately and traversing chronologically, we greedily increment or decrement our platform counter based only on the immediate next event.
+      Because platform demand only changes when a train arrives (+1) or departs (-1), inspecting these discrete point events guarantees an optimal solution.
+    </p>
+
+    <h4 style="color: #fff; margin-bottom: 0.5rem; font-size: 1rem;">3. Timing Convention (Departures Precede Arrivals on Equality)</h4>
+    <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1rem;">
+      When $D_j = A_i$, a train departs at the exact same minute that another arrives. Under railway operational safety standards, the departure vacates the platform just in time for the arriving train to occupy it. Therefore, <code>departures[j] &le; arrivals[i]</code> triggers a platform release first, ensuring minimal platform usage.
+    </p>
+
+    <h4 style="color: #fff; margin-bottom: 0.5rem; font-size: 1rem;">4. Pseudocode</h4>
+    <pre class="code-block"><code><span class="code-keyword">Algorithm</span> <span class="code-func">FindMinimumPlatforms</span>(arrivals, departures, n):
+    <span class="code-comment">// Step 1: Sort both arrays independently</span>
+    <span class="code-func">Sort</span>(arrivals)        <span class="code-comment">// O(n log n)</span>
+    <span class="code-func">Sort</span>(departures)      <span class="code-comment">// O(n log n)</span>
+
+    <span class="code-comment">// Step 2: Initialize pointers and counters</span>
+    i &larr; 0, j &larr; 0
+    current_platforms &larr; 0
+    max_platforms &larr; 0
+
+    <span class="code-comment">// Step 3: Two-pointer greedy sweep</span>
+    <span class="code-keyword">while</span> i &lt; n <span class="code-keyword">and</span> j &lt; n:
+        <span class="code-keyword">if</span> departures[j] &le; arrivals[i]:
+            current_platforms &larr; current_platforms - 1
+            j &larr; j + 1
+        <span class="code-keyword">else</span>:
+            current_platforms &larr; current_platforms + 1
+            <span class="code-keyword">if</span> current_platforms &gt; max_platforms:
+                max_platforms &larr; current_platforms
+            i &larr; i + 1
+
+    <span class="code-keyword">return</span> max_platforms</code></pre>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- SECTION B: PLATFORM ALLOCATION ALGORITHM (MIN-HEAP)                        -->
+<!-- ========================================================================= -->
+<div class="panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-layer-group" style="color: var(--accent-purple);"></i>
+      <h3>Part B: Automatic Platform Allocation (Greedy with Min-Heap)</h3>
+    </div>
+    <span class="platform-pill" style="border-color: rgba(139, 92, 246, 0.4); color: var(--accent-purple);">Min-Heap (heapq)</span>
+  </div>
+  <div class="panel-body">
+    <h4 style="color: #fff; margin-bottom: 0.5rem; font-size: 1rem;">1. Role of the Min-Heap</h4>
+    <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1rem;">
+      While Part A tells us <em>how many</em> platforms are needed, Part B assigns <em>concrete platform numbers</em> (1, 2, 3...) to each train.
+      A Min-Heap (<code>occupied_heap</code>) is used to track the departure times of currently docked trains.
+      The root of the min-heap always contains the train that will leave the station earliest.
+      When a new train arrives at time $A_i$, we repeatedly pop all platforms from the heap whose departure time $D \le A_i$ and return their platform numbers to an <code>available_platforms</code> priority queue.
+    </p>
+
+    <h4 style="color: #fff; margin-bottom: 0.5rem; font-size: 1rem;">2. Interval Coloring Theorem</h4>
+    <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1rem;">
+      In Graph Theory, interval scheduling corresponds to coloring an interval graph. The minimum number of colors needed to color an interval graph equals the size of its largest clique (maximum number of mutually overlapping intervals).
+      By greedily reusing the smallest available platform number from <code>available_platforms</code>, our heap-based algorithm is mathematically guaranteed to use at most $k^*$ platforms, matching the result of Part A!
+    </p>
+
+    <h4 style="color: #fff; margin-bottom: 0.5rem; font-size: 1rem;">3. Heap-Based Allocation Pseudocode</h4>
+    <pre class="code-block"><code><span class="code-keyword">Algorithm</span> <span class="code-func">AllocatePlatforms</span>(trains):
+    <span class="code-comment">// Step 1: Sort trains chronologically by arrival time</span>
+    trains.<span class="code-func">SortBy</span>(t &rarr; (t.arrival, t.departure, t.number))
+
+    <span class="code-comment">// Step 2: Data structures</span>
+    occupied_heap &larr; <span class="code-func">MinHeap</span>()       <span class="code-comment">// Stores (departure_time, platform_num)</span>
+    free_platforms &larr; <span class="code-func">MinHeap</span>()      <span class="code-comment">// Stores freed integers [1, 2, ...]</span>
+    next_platform &larr; 1
+
+    <span class="code-keyword">for each</span> train <span class="code-keyword">in</span> trains:
+        <span class="code-comment">// Release platforms whose trains have departed</span>
+        <span class="code-keyword">while</span> occupied_heap.isNotEmpty() <span class="code-keyword">and</span> occupied_heap.peek().departure &le; train.arrival:
+            vacated &larr; occupied_heap.pop()
+            free_platforms.push(vacated.platform_num)
+
+        <span class="code-comment">// Assign smallest available platform</span>
+        <span class="code-keyword">if</span> free_platforms.isNotEmpty():
+            assigned_platform &larr; free_platforms.pop()
+        <span class="code-keyword">else</span>:
+            assigned_platform &larr; next_platform
+            next_platform &larr; next_platform + 1
+
+        occupied_heap.push((train.departure, assigned_platform))
+        train.allocated_platform &larr; assigned_platform
+
+    <span class="code-keyword">return</span> trains</code></pre>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

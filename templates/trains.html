@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Train Schedule Management{% endblock %}
+{% block page_title %}Train Schedule Management{% endblock %}
+{% block page_subtitle %}Add, Edit, Filter, and Manage Railway Station Timetables{% endblock %}
+
+{% block content %}
+<!-- CONTROLS & ACTION HEADER -->
+<div class="panel" style="margin-bottom: 1.5rem;">
+  <div class="panel-body" style="padding: 1.25rem 1.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <!-- Search & Filters -->
+      <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; flex-wrap: wrap;">
+        <!-- Search Input -->
+        <div style="position: relative; min-width: 260px; flex: 1;">
+          <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim); font-size: 0.85rem;"></i>
+          <input type="text" id="trainSearchInput" class="form-control" placeholder="Search by Train No. or Name..." style="padding-left: 2.2rem;">
+        </div>
+
+        <!-- Sort Select -->
+        <div style="min-width: 170px;">
+          <select id="trainSortSelect" class="form-control">
+            <option value="arrival_asc">Sort: Arrival (Earliest)</option>
+            <option value="arrival_desc">Sort: Arrival (Latest)</option>
+            <option value="departure_asc">Sort: Departure (Earliest)</option>
+            <option value="number_asc">Sort: Train Number</option>
+            <option value="name_asc">Sort: Train Name</option>
+          </select>
+        </div>
+
+        <!-- Platform Filter -->
+        <div style="min-width: 150px;">
+          <select id="trainPlatformFilter" class="form-control">
+            <option value="">All Platforms</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 0.75rem;">
+        <button class="btn btn-secondary btn-sm" id="btnRefreshSchedule">
+          <i class="fa-solid fa-arrows-rotate"></i> Refresh
+        </button>
+        <button class="btn btn-primary" id="btnOpenAddModal">
+          <i class="fa-solid fa-plus"></i> Add New Train
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRAINS DATA TABLE PANEL -->
+<div class="panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-list-check"></i>
+      <h3>Active Station Train Schedule (<span id="trainsCountLabel">0</span>)</h3>
+    </div>
+    <div style="font-size: 0.8rem; color: var(--text-dim);">
+      Auto-synchronized with <code>data/trains.json</code>
+    </div>
+  </div>
+  <div class="panel-body" style="padding: 0;">
+    <div class="table-responsive">
+      <table class="data-table" id="trainsManagementTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Train Number</th>
+            <th>Train Name</th>
+            <th>Arrival Time</th>
+            <th>Departure Time</th>
+            <th>Duration</th>
+            <th>Arrival Day</th>
+            <th>Departure Day</th>
+            <th>Allocated Platform</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="trainsTableBody">
+          <tr>
+            <td colspan="10" style="text-align: center; padding: 2.5rem; color: var(--text-dim);">
+              <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+              <p style="margin-top: 0.5rem;">Loading train database...</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- ADD / EDIT TRAIN MODAL DIALOG                                              -->
+<!-- ========================================================================= -->
+<div class="modal-backdrop" id="trainModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle"><i class="fa-solid fa-train"></i> Add New Train</h3>
+      <button class="modal-close" id="btnCloseModal" aria-label="Close">&times;</button>
+    </div>
+    <form id="trainForm">
+      <div class="modal-body">
+        <!-- Error Banner inside modal -->
+        <div id="modalErrorAlert" style="display: none; background: rgba(244, 63, 94, 0.15); border: 1px solid var(--accent-rose); border-radius: var(--radius-sm); padding: 0.75rem 1rem; color: #fda4af; font-size: 0.82rem; margin-bottom: 1rem;">
+          <i class="fa-solid fa-triangle-exclamation"></i> <span id="modalErrorMessage"></span>
+        </div>
+
+        <input type="hidden" id="formMode" value="add">
+        <input type="hidden" id="originalTrainNumber" value="">
+
+        <div class="form-row">
+          <!-- Train Number -->
+          <div class="form-group">
+            <label for="formTrainNumber">Train Number *</label>
+            <input type="text" id="formTrainNumber" class="form-control" placeholder="e.g. 12001" required>
+            <small style="color: var(--text-dim); font-size: 0.72rem;">Must be unique identifier</small>
+          </div>
+
+          <!-- Train Name -->
+          <div class="form-group">
+            <label for="formTrainName">Train Name *</label>
+            <input type="text" id="formTrainName" class="form-control" placeholder="e.g. Shatabdi Express" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- Arrival Time -->
+          <div class="form-group">
+            <label for="formArrivalTime">Arrival Time (24h) *</label>
+            <input type="time" id="formArrivalTime" class="form-control" required>
+            <small style="color: var(--text-dim); font-size: 0.72rem;">Format: HH:MM (e.g. 09:00)</small>
+          </div>
+
+          <!-- Departure Time -->
+          <div class="form-group">
+            <label for="formDepartureTime">Departure Time (24h) *</label>
+            <input type="time" id="formDepartureTime" class="form-control" required>
+            <small style="color: var(--text-dim); font-size: 0.72rem;">Must be after arrival</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- Arrival Day -->
+          <div class="form-group">
+            <label for="formArrivalDay">Arrival Day</label>
+            <select id="formArrivalDay" class="form-control">
+              <option value="Day 1" selected>Day 1</option>
+              <option value="Day 2">Day 2</option>
+            </select>
+          </div>
+
+          <!-- Departure Day -->
+          <div class="form-group">
+            <label for="formDepartureDay">Departure Day</label>
+            <select id="formDepartureDay" class="form-control">
+              <option value="Day 1" selected>Day 1</option>
+              <option value="Day 2">Day 2</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btnSubmitTrain">
+          <i class="fa-solid fa-floppy-disk"></i> Save Train Record
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- DELETE CONFIRMATION MODAL                                                  -->
+<!-- ========================================================================= -->
+<div class="modal-backdrop" id="deleteModalBackdrop">
+  <div class="modal" style="max-width: 420px;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-trash-can" style="color: var(--accent-rose);"></i> Confirm Deletion</h3>
+      <button class="modal-close" id="btnCloseDeleteModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        Are you sure you want to delete train <strong id="deleteTrainLabel" style="color: #fff;"></strong>?
+      </p>
+      <p style="font-size: 0.78rem; color: var(--text-dim); margin-top: 0.5rem;">
+        This action cannot be undone. Platform allocations will be recalculated immediately.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" id="btnCancelDelete">Cancel</button>
+      <button type="button" class="btn btn-danger btn-sm" id="btnConfirmDelete">
+        <i class="fa-solid fa-trash"></i> Delete
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/trains.js') }}"></script>
+{% endblock %}

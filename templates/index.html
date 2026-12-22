@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Operations Dashboard{% endblock %}
+{% block page_title %}Railway Operations Dashboard{% endblock %}
+{% block page_subtitle %}Live Platform Allocation, Capacity Utilization & DAA Metrics{% endblock %}
+
+{% block content %}
+<!-- SUMMARY CARDS GRID -->
+<div class="stats-grid">
+  <!-- Card 1: Total Trains -->
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Total Trains</span>
+      <div class="stat-icon icon-blue">
+        <i class="fa-solid fa-train"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="cardTotalTrains">--</div>
+    <div class="stat-desc">
+      <span class="stat-badge badge-info"><i class="fa-solid fa-list-check"></i> Scheduled Today</span>
+    </div>
+  </div>
+
+  <!-- Card 2: Total Platforms -->
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Total Platforms</span>
+      <div class="stat-icon icon-purple">
+        <i class="fa-solid fa-layer-group"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="cardTotalPlatforms">--</div>
+    <div class="stat-desc">
+      <span class="stat-badge badge-optimal"><i class="fa-solid fa-check"></i> Active Capacity</span>
+    </div>
+  </div>
+
+  <!-- Card 3: Platforms Occupied -->
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Currently Occupied</span>
+      <div class="stat-icon icon-amber">
+        <i class="fa-solid fa-train-subway"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="cardOccupiedPlatforms">--</div>
+    <div class="stat-desc">
+      <span class="stat-badge badge-busy" id="cardOccupancyRate"><i class="fa-solid fa-gauge"></i> 0% Load</span>
+    </div>
+  </div>
+
+  <!-- Card 4: Available Platforms -->
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Available Platforms</span>
+      <div class="stat-icon icon-emerald">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="cardAvailablePlatforms">--</div>
+    <div class="stat-desc">
+      <span class="stat-badge badge-optimal"><i class="fa-solid fa-bolt"></i> Ready for Berth</span>
+    </div>
+  </div>
+
+  <!-- Card 5: Minimum Platforms Required -->
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Min Platforms Required</span>
+      <div class="stat-icon icon-cyan">
+        <i class="fa-solid fa-calculator"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="cardMinPlatforms">--</div>
+    <div class="stat-desc">
+      <span class="stat-badge badge-info"><i class="fa-solid fa-brain"></i> Greedy O(n log n)</span>
+    </div>
+  </div>
+</div>
+
+<!-- TIME TRAVEL SIMULATION & QUICK ACTIONS BAR -->
+<div class="panel" style="margin-bottom: 2rem;">
+  <div class="panel-body" style="padding: 1rem 1.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 280px;">
+        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 0.4rem;">
+          <i class="fa-solid fa-sliders" style="color: var(--primary);"></i> Time Simulation:
+        </span>
+        <input type="range" id="timeSlider" min="0" max="1439" step="5" value="570" style="flex: 1; accent-color: var(--primary); cursor: pointer;">
+        <span id="sliderTimeDisplay" style="font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 700; color: var(--primary); min-width: 55px;">09:30</span>
+        <button class="btn btn-secondary btn-sm" id="btnCurrentTime" title="Sync slider to actual local time">
+          <i class="fa-solid fa-clock-rotate-left"></i> Now
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="/trains" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-plus"></i> Add Train
+        </a>
+        <a href="/allocation" class="btn btn-secondary btn-sm">
+          <i class="fa-solid fa-diagram-project"></i> Full Timetable
+        </a>
+        <a href="/analysis" class="btn btn-secondary btn-sm">
+          <i class="fa-solid fa-brain"></i> DAA Analysis
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TWO-COLUMN DASHBOARD LAYOUT -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+  <!-- LEFT COLUMN: LIVE PLATFORM TIMETABLE PREVIEW -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <i class="fa-solid fa-timeline"></i>
+        <h3>Visual Platform Allocation Overview</h3>
+      </div>
+      <div id="conflictStatusBadge" class="status-badge status-allocated">
+        <i class="fa-solid fa-shield-check"></i> 0 Platform Conflicts
+      </div>
+    </div>
+    <div class="panel-body">
+      <p style="font-size: 0.82rem; color: var(--text-dim); margin-bottom: 1rem;">
+        Hover over colored train intervals to view arrival/departure times, train numbers, and allocated platforms.
+      </p>
+      <!-- Timeline Component -->
+      <div id="dashboardTimeline" class="timetable-container" style="min-height: 240px;">
+        <div style="text-align: center; padding: 2rem; color: var(--text-dim);">
+          <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+          <p style="margin-top: 0.5rem;">Calculating optimal allocations...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: DOCKED TRAINS & ALGORITHM QUICK INSIGHT -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <!-- Currently Docked Trains Card -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fa-solid fa-train-subway"></i>
+          <h3>Docked at Station</h3>
+        </div>
+        <span class="stat-badge badge-info" id="dockedCountBadge">0 Trains</span>
+      </div>
+      <div class="panel-body" style="padding: 0.75rem;">
+        <div id="dockedTrainsList" style="max-height: 230px; overflow-y: auto;">
+          <div style="text-align: center; padding: 1.5rem; color: var(--text-dim); font-size: 0.85rem;">
+            No trains docked at this timestamp.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAA Mathematical Guarantee Card -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <h3>DAA Theory Highlight</h3>
+        </div>
+      </div>
+      <div class="panel-body" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+        <p style="margin-bottom: 0.65rem;">
+          <strong style="color: var(--primary);">Greedy Choice Property:</strong> Sorting arrival and departure events independently allows the two-pointer algorithm to identify the maximum simultaneous platform demand in <strong style="color: #fff;">O(n log n)</strong> time.
+        </p>
+        <p>
+          <strong style="color: var(--accent-purple);">Min-Heap Invariant:</strong> The heap root always tracks the platform that becomes free earliest, achieving optimal interval coloring without platform conflicts.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECENT TRAINS SCHEDULE SNAPSHOT TABLE -->
+<div class="panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-table-list"></i>
+      <h3>Today's Train Schedule & Platform Assignments</h3>
+    </div>
+    <a href="/trains" class="btn btn-secondary btn-sm">Manage All Trains &rarr;</a>
+  </div>
+  <div class="panel-body" style="padding: 0;">
+    <div class="table-responsive">
+      <table class="data-table" id="dashboardScheduleTable">
+        <thead>
+          <tr>
+            <th>Train No.</th>
+            <th>Train Name</th>
+            <th>Arrival Time</th>
+            <th>Departure Time</th>
+            <th>Dwell Time</th>
+            <th>Assigned Platform</th>
+            <th>Allocation Status</th>
+          </tr>
+        </thead>
+        <tbody id="dashboardTableBody">
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">
+              <i class="fa-solid fa-spinner fa-spin"></i> Loading schedule records...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
